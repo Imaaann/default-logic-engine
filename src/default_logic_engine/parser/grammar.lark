@@ -1,0 +1,42 @@
+default: [formula] ":" [justs] "/" formula
+justs:   formula ("," formula)*
+
+?formula: impl_l
+        | formula "<->" impl_l          -> iff_op
+
+?impl_l:  or_l
+        | or_l "->" impl_l              -> impl_op   
+
+?or_l:    and_l
+        | or_l "|" and_l                -> or_op     
+
+?and_l:   unary
+        | and_l "&" unary               -> and_op    
+
+?unary:   "~" unary                     -> not_op
+        | "^" VAR "(" formula ")"       -> forall
+        | "#" VAR "(" formula ")"       -> exists
+        | primary
+
+?primary: "(" formula ")"
+        | atom
+
+?atom: _TRUE                            -> true
+     | _FALSE                           -> false
+     | NAME                             -> prop      
+     | PRED                             -> pred      
+     | PRED "(" term ("," term)* ")"    -> pred       
+
+?term: NAME                             -> const
+     | VAR                              -> var
+
+
+_TRUE.2:  /true\b/             
+_FALSE.2: /false\b/
+
+PRED: /[A-Z]+/                          
+NAME: /[a-z]+/                 
+VAR:  /\$[a-z]*/               
+
+%import common.WS
+%ignore WS
