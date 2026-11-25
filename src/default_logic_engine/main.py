@@ -1,24 +1,50 @@
+from default_logic_engine.engine.grounding import (
+    build_domain,
+    ground_default,
+    ground_formula,
+)
+from default_logic_engine.parser.ast_nodes import Default, Formula
 from default_logic_engine.parser.parser import (
     ParsingError,
     parse_default,
     parse_formula,
 )
 
-TESTING_TITLE = "Parsing Formulas or defaults"
+TESTING_TITLE = "Grounding Formulas and Defaults"
 
 
+def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: list[str]):
+    full_domain, _ = build_domain(set(domain), formulas)
+    print("Building Theory: ")
+    print(f"Domain: {full_domain}")
+    print("First Step: Grounding")
+    for f in formulas:
+        print(f"Grounding {f.present()}")
+        grounded = ground_formula(f, sorted(full_domain))
+        print("Grounded Formulas: ")
+        for g in grounded:
+            print(f"- {g.present()}")
+    for d in defaults:
+        print(f"Grounding {d.present()}")
+        grounded = ground_default(d, sorted(full_domain))
+        print("Grounded Defaults: ")
+        for g in grounded:
+            print(f"- {g.present()}")
 def main():
     print(f"Currently Testing: {TESTING_TITLE}")
+    formulas: list[Formula] = []
+    domain: list[str] = []
+    defaults: list[Default] = []
 
     while True:
-        type = input("Default or Formula (f/d/x): ")
-        if type not in ["f", "d", "x"]:
+        type = input("Enter (f/d/c/b/x): ")
+        if type not in ["f", "d", "x", "c", "b"]:
             print("Try again")
             continue
 
         if type == "x":
             break
-    
+
         text = input("> ")
 
         try:
@@ -26,11 +52,20 @@ def main():
                 case "f":
                     formula = parse_formula(text)
                     print(f"Formula: {formula.present()}")
+                    formulas.append(formula)
                 case "d":
                     default = parse_default(text)
                     print(f"Default: {default.present()}")
+                    defaults.append(default)
+                case "c":
+                    domain.append(text)
+                case "b":
+                    build_theory_test(formulas, defaults, domain)
+
+
         except ParsingError as err:
             print(str(err))
             continue
+
 
 main()

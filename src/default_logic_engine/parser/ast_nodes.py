@@ -102,7 +102,7 @@ class And:
     right: Formula
 
     def present(self) -> str:
-        return f"({self.left.present()} ∧ {self.right.present()})"
+        return f"{self.left.present()} ∧ {self.right.present()}"
 
     def __str__(self) -> str:
         return f"({self.left}&{self.right})"
@@ -114,7 +114,7 @@ class Or:
     right: Formula
 
     def present(self) -> str:
-        return f"({self.left.present()} ∨ {self.right.present()})"
+        return f"{self.left.present()} ∨ {self.right.present()}"
 
     def __str__(self) -> str:
         return f"({self.left}|{self.right})"
@@ -126,7 +126,7 @@ class Implies:
     right: Formula
 
     def present(self) -> str:
-        return f"({self.left.present()} → {self.right.present()})"
+        return f"{self.left.present()} → {self.right.present()}"
 
     def __str__(self) -> str:
         return f"({self.left} -> {self.right})"
@@ -138,7 +138,7 @@ class Equivalent:
     right: Formula
 
     def present(self) -> str:
-        return f"({self.left.present()} ↔ {self.right.present()})"
+        return f"{self.left.present()} ↔ {self.right.present()}"
 
     def __str__(self) -> str:
         return f"({self.left} <-> {self.right})"
@@ -150,7 +150,7 @@ class ForAll:
     body: Formula
 
     def present(self) -> str:
-        return f"∀{self.variable} ({self.body.present()})"
+        return f"∀{self.variable} {self.body.present()}"
 
     def __str__(self) -> str:
         return f"^{self.variable} ({self.body})"
@@ -162,7 +162,7 @@ class Exists:
     body: Formula
 
     def present(self) -> str:
-        return f"∃{self.variable} ({self.body.present()})"
+        return f"∃{self.variable} {self.body.present()}"
 
     def __str__(self) -> str:
         return f"#{self.variable} ({self.body})"

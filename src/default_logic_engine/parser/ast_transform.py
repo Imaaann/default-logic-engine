@@ -28,10 +28,10 @@ class DefaultToAST(Transformer):
     def var(self, name: Token):
         return Variable(str(name[1:]))
 
-    def true(self, name: Token):
+    def true(self):
         return Truthy()
 
-    def false(self, name: Token):
+    def false(self):
         return Falsy()
 
     def prop(self, name: Token):
