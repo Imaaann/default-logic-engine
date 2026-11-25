@@ -1,6 +1,7 @@
 from default_logic_engine.engine.cleaning import clean_world
 from default_logic_engine.engine.grounding import (
     build_domain,
+    check_grounded_world,
     ground_default,
     ground_formula,
 )
@@ -41,6 +42,8 @@ def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: 
     print(f"Clean Formulas ({len(clean_formulas)})")
     for cf in clean_formulas:
         print(f"cf> {cf}")
+
+    print(f"Checking If all formulas are grounded: {check_grounded_world(clean_formulas, grounded_defaults)}")
     
     
 def main():

@@ -190,3 +190,18 @@ def substitute_var(f: Formula, mapping: dict[str, str]) -> Formula:
             return Exists(name, substitute_var(body, mapping_new))
         case _:
             return map_over_subformulas(f, lambda form: substitute_var(form, mapping))
+
+def check_grounded(f: Formula):
+    match f:
+        case ForAll(_, _) | Exists(_, _) | Variable(_):
+            return False
+        case _:
+            return all(check_grounded(sub_f) for sub_f in sub_formulas(f))
+
+def check_grounded_world(formulas: list[Formula], defaults: list[Default]):
+    for d in defaults:
+        default_unpacked: tuple[Formula, ...] = (d.prerequisite, *d.justifications, d.consequence)
+        formulas.extend(default_unpacked)
+
+    return all(check_grounded(f) for f in formulas)
+        
