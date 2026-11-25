@@ -1,6 +1,5 @@
 from collections.abc import Iterable
 from copy import copy
-from email.policy import default
 from itertools import product
 
 from default_logic_engine.engine.utils import map_over_subformulas, sub_formulas

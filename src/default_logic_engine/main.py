@@ -1,3 +1,4 @@
+from default_logic_engine.engine.cleaning import clean_world
 from default_logic_engine.engine.grounding import (
     build_domain,
     ground_default,
@@ -17,19 +18,31 @@ def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: 
     full_domain, _ = build_domain(set(domain), formulas)
     print("Building Theory: ")
     print(f"Domain: {full_domain}")
-    print("First Step: Grounding")
+
+    # Grounding Formulas and Defaults
+    print("Step 1: Grounding")
+    grounded_formulas = []
+    grounded_defaults = []
     for f in formulas:
-        print(f"Grounding {f.present()}")
         grounded = ground_formula(f, sorted(full_domain))
-        print("Grounded Formulas: ")
+        grounded_formulas.extend(grounded)
+        print(10*"-")
         for g in grounded:
             print(f"- {g.present()}")
     for d in defaults:
-        print(f"Grounding {d.present()}")
         grounded = ground_default(d, sorted(full_domain))
-        print("Grounded Defaults: ")
+        grounded_defaults.extend(grounded)
+        print(10*"-")
         for g in grounded:
             print(f"- {g.present()}")
+
+    print("Step 2: Cleaning")
+    clean_formulas = clean_world(grounded_formulas)
+    print(f"Clean Formulas ({len(clean_formulas)})")
+    for cf in clean_formulas:
+        print(f"cf> {cf}")
+    
+    
 def main():
     print(f"Currently Testing: {TESTING_TITLE}")
     formulas: list[Formula] = []
