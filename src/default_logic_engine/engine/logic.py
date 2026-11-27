@@ -1,5 +1,6 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import reduce
 
 import sympy
 from sympy.logic.boolalg import Boolean
@@ -7,6 +8,7 @@ from sympy.logic.boolalg import Boolean
 from default_logic_engine.engine.grounding import GroundingError
 from default_logic_engine.parser.ast_nodes import (
     And,
+    Constant,
     Default,
     Equivalent,
     Exists,
@@ -64,7 +66,46 @@ def default_to_sympy(d: Default, number: int):
         d.consequence,
     )
     default_sympy = tuple(to_sympy(component) for component in default_unpacked)
-    return DefaultSymPY(f"d{number}",default_sympy[0], default_sympy[1:-1], default_sympy[-1])
+    return DefaultSymPY(
+        f"d{number}", default_sympy[0], default_sympy[1:-1], default_sympy[-1]
+    )
+
+
+
+
+def from_sympy(f: Boolean) -> Formula:
+    if f == sympy.true:
+        return Truthy()
+    if f == sympy.false:
+        return Falsy()
+    if isinstance(f, sympy.Symbol):
+        name = f.name
+        if "(" not in name:
+            return Predicate(name) if name[0].isupper() else Proposition(name)
+        pred_name, rest = name.split("(", 1)
+        args = tuple(Constant(a) for a in rest.rstrip(")").split(","))
+        return Predicate(pred_name, args)
+    if isinstance(f, sympy.Not):
+        return Not(from_sympy(f.args[0]))
+    if isinstance(f, sympy.And):
+        return reduce(And, (from_sympy(a) for a in f.args))
+    if isinstance(f, sympy.Or):
+        return reduce(Or, (from_sympy(a) for a in f.args))
+    if isinstance(f, sympy.Implies):
+        return Implies(from_sympy(f.args[0]), from_sympy(f.args[1]))
+    if isinstance(f, sympy.Equivalent):
+        if len(f.args) != 2:
+            raise ValueError("Only binary Equivalent is supported")
+        return Equivalent(from_sympy(f.args[0]), from_sympy(f.args[1]))
+    raise ValueError(f"Unsupported SymPy expression: {f!r}")
+
+
+def default_from_sympy(d: DefaultSymPY) -> Default:
+    return Default(
+        from_sympy(d.prerequisite),
+        tuple(from_sympy(j) for j in d.justifications),
+        from_sympy(d.consequence),
+    )
 
 
 @dataclass()
@@ -118,7 +159,10 @@ def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
     results: dict[tuple[str, ...], Extension] = {}
     if not is_consistent(world):
         all_consequences = [d.consequence for d in defaults]
-        results[("W_INC",)] = Extension((DefaultSymPY("W_INC", sympy.true, (), sympy.false), ), world + all_consequences)
+        results[("W_INC",)] = Extension(
+            (DefaultSymPY("W_INC", sympy.true, (), sympy.false),),
+            world + all_consequences,
+        )
         return True, results
 
     _explore_extensions((), defaults, world, results)
