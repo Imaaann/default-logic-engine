@@ -110,6 +110,9 @@ class DefaultTheory:
         seen_groups: set[int] = set()
         evaluations: dict[int, bool] = {}
         for ext in self.extensions.values():
+            if ext.group_id is None:
+                continue
+            
             if ext.group_id in seen_groups:
                 continue
 

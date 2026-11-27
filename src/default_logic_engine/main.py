@@ -11,6 +11,7 @@ from default_logic_engine.engine.grounding import (
     ground_formula,
 )
 from default_logic_engine.engine.logic import entails, is_consistent, to_sympy
+from default_logic_engine.model.model import TESTING_DIR
 from default_logic_engine.parser.ast_nodes import Default, Formula
 from default_logic_engine.parser.parser import (
     ParsingError,
@@ -18,8 +19,7 @@ from default_logic_engine.parser.parser import (
     parse_formula,
 )
 
-TESTING_TITLE = "Extensions + Logic"
-TESTING_DIR = "logic_examples"
+TESTING_TITLE = "UI And integration"
 
 
 def sympy_logic_test():
@@ -119,8 +119,7 @@ def REPL_test_env():
             continue
 
 
-def main():
-    print(f"Currently Testing: {TESTING_TITLE}")
+def test_select_example():
     paths = sorted(Path(TESTING_DIR).iterdir())
 
     for i, path in enumerate(paths):
@@ -140,5 +139,10 @@ def main():
         except ParsingError as err:
             print(str(err))
             continue
+
+
+def main():
+    print(f"Currently Testing: {TESTING_TITLE}")
+
 
 main()

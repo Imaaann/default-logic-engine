@@ -71,8 +71,6 @@ def default_to_sympy(d: Default, number: int):
     )
 
 
-
-
 def from_sympy(f: Boolean) -> Formula:
     if f == sympy.true:
         return Truthy()
@@ -86,13 +84,22 @@ def from_sympy(f: Boolean) -> Formula:
         args = tuple(Constant(a) for a in rest.rstrip(")").split(","))
         return Predicate(pred_name, args)
     if isinstance(f, sympy.Not):
-        return Not(from_sympy(f.args[0]))
+        operand = f.args[0]
+        if isinstance(operand, Boolean):
+            return Not(from_sympy(operand))
+        else:
+            raise TypeError(f"Unmatched types, expected boolean got {operand!r}")            
     if isinstance(f, sympy.And):
         return reduce(And, (from_sympy(a) for a in f.args))
     if isinstance(f, sympy.Or):
         return reduce(Or, (from_sympy(a) for a in f.args))
     if isinstance(f, sympy.Implies):
-        return Implies(from_sympy(f.args[0]), from_sympy(f.args[1]))
+        left = f.args[0]
+        right = f.args[1]
+        if isinstance(left, Boolean) and isinstance(right, Boolean):
+            return Implies(from_sympy(left), from_sympy(right))
+        else:
+            raise TypeError(f"Unmatched types, expected boolean got {left!r}")
     if isinstance(f, sympy.Equivalent):
         if len(f.args) != 2:
             raise ValueError("Only binary Equivalent is supported")
