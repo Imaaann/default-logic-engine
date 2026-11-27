@@ -129,5 +129,16 @@ def main():
     num = int(input("Load Example number: "))
     theory = build_theory_class(str(paths[num]))
 
+    while True:
+        phi = input("Query Phi: ")
+        try:
+            phi = parse_formula(phi)
+            phi_instances = ground_formula(phi, theory.domain)
+            phi_instances = [to_sympy(phi) for phi in phi_instances]
+            result = theory.query(phi_instances)
+            print(result)
+        except ParsingError as err:
+            print(str(err))
+            continue
 
 main()

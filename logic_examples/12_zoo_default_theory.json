@@ -1,0 +1,17 @@
+{
+  "name": "zoo",
+  "version": "v1.0",
+  "formulas": [
+    "BIRD(tweety)",
+    "CAGED(tweety)",
+    "PENGUIN(opus)",
+    "^$x (PENGUIN($x) -> BIRD($x))",
+    "^$x (PENGUIN($x) -> ~FLIES($x))"
+  ],
+  "defaults": [
+    "BIRD($x) : FLIES($x) / FLIES($x)",
+    "CAGED($x) : ~FLIES($x) / ~FLIES($x)",
+    ": ~broken / works"
+  ],
+  "domain": ["opus", "tweety"]
+}

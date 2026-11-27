@@ -3,6 +3,7 @@ This is the public facing API of the Default Logic Engine
 """
 
 import json
+from dataclasses import dataclass
 
 from sympy.logic.boolalg import Boolean
 
@@ -19,10 +20,26 @@ from default_logic_engine.engine.logic import (
     Extension,
     compute_extension,
     default_to_sympy,
+    entails,
     to_sympy,
 )
 from default_logic_engine.parser.ast_nodes import Default, Formula
 from default_logic_engine.parser.parser import parse_default, parse_formula
+
+
+@dataclass(frozen=True)
+class DefaultTheoryQuery:
+    evaluations: dict[int, bool]
+    credulous: bool
+    skeptical: bool
+
+    def __str__(self) -> str:
+        out = "\n".join(f"g{group}- {ev}" for group,ev in self.evaluations.items())
+        return (
+            f"Credulous: {self.credulous}\n"
+            f"Skeptical: {self.skeptical}\n"
+            f"{out}"
+        )
 
 
 class DefaultTheory:
@@ -78,13 +95,32 @@ class DefaultTheory:
             )
 
         self.formulas = [to_sympy(cf) for cf in clean_formulas]
-        self.defaults = [default_to_sympy(d,i) for i,d in enumerate(grounded_defaults)]
+        self.defaults = [
+            default_to_sympy(d, i) for i, d in enumerate(grounded_defaults)
+        ]
 
         self._create_extensions()
 
     def _create_extensions(self):
         self.is_inconsistent_world, self.extensions = compute_extension(
             self.formulas, self.defaults
+        )
+
+    def query(self, phi: list[Boolean]):
+        seen_groups: set[int] = set()
+        evaluations: dict[int, bool] = {}
+        for ext in self.extensions.values():
+            if ext.group_id in seen_groups:
+                continue
+
+            evaluation = all(entails(ext.extended_world, p) for p in phi)
+            evaluations[ext.group_id] = evaluation
+            seen_groups.add(ext.group_id)
+
+        return DefaultTheoryQuery(
+            evaluations,
+            any(ev for ev in evaluations.values()),
+            all(ev for ev in evaluations.values()),
         )
 
     def save_to_json(self, file_path: str | None = None):
