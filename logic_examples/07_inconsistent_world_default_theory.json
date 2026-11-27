@@ -1,0 +1,7 @@
+{
+    "name": "inconsistent_w",
+    "version": "v1.0",
+    "formulas": ["p", "~p"],
+    "defaults": [": q / q"],
+    "domain": []
+}

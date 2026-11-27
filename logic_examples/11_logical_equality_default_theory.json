@@ -1,0 +1,7 @@
+{
+    "name": "logical_equality",
+    "version": "v1.0",
+    "formulas": [],
+    "defaults": [": x / a & b", ": x / a", ": x / b"],
+    "domain": []
+}

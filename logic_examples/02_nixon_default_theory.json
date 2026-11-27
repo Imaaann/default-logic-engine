@@ -1,0 +1,10 @@
+{
+    "name": "nixon",
+    "version": "v1.0",
+    "formulas": ["quaker", "republican"],
+    "defaults": [
+        "quaker : pacifist / pacifist",
+        "republican : ~pacifist / ~pacifist"
+    ],
+    "domain": []
+}

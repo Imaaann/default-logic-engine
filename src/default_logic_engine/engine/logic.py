@@ -23,6 +23,14 @@ from default_logic_engine.parser.ast_nodes import (
 )
 
 
+@dataclass(frozen=True)
+class DefaultSymPY:
+    name: str
+    prerequisite: Boolean
+    justifications: tuple[Boolean, ...]
+    consequence: Boolean
+
+
 def to_sympy(f: Formula) -> Boolean:
     match f:
         case Truthy():
@@ -49,21 +57,38 @@ def to_sympy(f: Formula) -> Boolean:
             raise GroundingError("Formula Has not been grounded")
 
 
-@dataclass(frozen=True)
-class DefaultSymPY:
-    prerequisite: Boolean
-    justifications: tuple[Boolean, ...]
-    consequence: Boolean
-
-
-def default_to_sympy(d: Default):
+def default_to_sympy(d: Default, number: int):
     default_unpacked: tuple[Formula, ...] = (
         d.prerequisite,
         *d.justifications,
         d.consequence,
     )
     default_sympy = tuple(to_sympy(component) for component in default_unpacked)
-    return DefaultSymPY(default_sympy[0], default_sympy[1:-1], default_sympy[-1])
+    return DefaultSymPY(f"d{number}",default_sympy[0], default_sympy[1:-1], default_sympy[-1])
+
+
+@dataclass()
+class Extension:
+    applied: tuple[DefaultSymPY, ...]
+    extended_world: list[Boolean]
+    group_id: int | None = None
+
+    def __str__(self):
+        return (
+            f"\nExtension {application_names(self.applied)} | {f'g{self.group_id}' if self.group_id is not None else ''}:\n"
+            f"{'\n'.join(f'- {f}' for f in self.extended_world)}\n"
+        )
+
+    def __eq__(self, value: object, /) -> bool:
+        if not isinstance(value, Extension):
+            return NotImplemented
+
+        if frozenset(value.extended_world) == frozenset(self.extended_world):
+            return True
+
+        return all(
+            entails(value.extended_world, f) for f in self.extended_world
+        ) and all(entails(self.extended_world, f) for f in value.extended_world)
 
 
 def is_consistent(formulas: Iterable[Boolean]):
@@ -72,3 +97,80 @@ def is_consistent(formulas: Iterable[Boolean]):
 
 def entails(formulas: list[Boolean], phi: Boolean):
     return not is_consistent(formulas + [sympy.Not(phi)])
+
+
+def successful_default_application(
+    applied: tuple[DefaultSymPY, ...], current_world: list[Boolean]
+):
+    for default in applied:
+        for justification in default.justifications:
+            if entails(current_world, sympy.Not(justification)):
+                return False
+
+    return True
+
+
+def application_names(defaults: tuple[DefaultSymPY, ...]):
+    return tuple(d.name for d in defaults)
+
+
+def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
+    results: dict[tuple[str, ...], Extension] = {}
+    if not is_consistent(world):
+        all_consequences = [d.consequence for d in defaults]
+        results[("W_INC",)] = Extension((DefaultSymPY("W_INC", sympy.true, (), sympy.false), ), world + all_consequences)
+        return True, results
+
+    _explore_extensions((), defaults, world, results)
+    _group_extensions(results)
+    return False, results
+
+
+def _group_extensions(results: dict[tuple[str, ...], Extension]):
+    groups: list[tuple[Extension, list[tuple[str, ...]]]] = []
+    for name, ext in results.items():
+        for group in groups:
+            if group[0] == ext:
+                group[1].append(name)
+                break
+        else:
+            groups.append((ext, [name]))
+
+    for i, group in enumerate(groups):
+        for name in group[1]:
+            results[name].group_id = i
+
+
+def _explore_extensions(
+    applied: tuple[DefaultSymPY, ...],
+    defaults: list[DefaultSymPY],
+    current_world: list[Boolean],
+    results: dict[tuple[str, ...], Extension],
+):
+    if not successful_default_application(applied, current_world):
+        return
+
+    candidates: list[DefaultSymPY] = []
+    applied_set = {a.name for a in applied}
+    for default in defaults:
+        if (
+            default.name not in applied_set
+            and entails(current_world, default.prerequisite)
+            and all(
+                is_consistent(current_world + [justification])
+                for justification in default.justifications
+            )
+        ):
+            candidates.append(default)
+
+    if len(candidates) == 0:
+        results[application_names(applied)] = Extension(applied, current_world)
+        return
+
+    for default in candidates:
+        _explore_extensions(
+            applied + (default,),
+            defaults,
+            current_world + [default.consequence],
+            results,
+        )

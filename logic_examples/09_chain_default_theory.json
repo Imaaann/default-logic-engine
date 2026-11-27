@@ -1,0 +1,7 @@
+{
+    "name": "chain",
+    "version": "v1.0",
+    "formulas": ["a"],
+    "defaults": ["a : b / c", "c : d / e"],
+    "domain": []
+}

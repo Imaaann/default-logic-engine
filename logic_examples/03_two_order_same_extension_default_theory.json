@@ -1,0 +1,7 @@
+{
+    "name": "two_orders_same_ext",
+    "version": "v1.0",
+    "formulas": [],
+    "defaults": [": a / b", ": a / c"],
+    "domain": []
+}

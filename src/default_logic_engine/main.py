@@ -1,4 +1,6 @@
-from sympy import And, Equivalent, Implies, Not, Or, Symbol, false, true
+from pathlib import Path
+
+from sympy import Implies, Not, Symbol, false
 
 from default_logic_engine.engine.cleaning import clean_world
 from default_logic_engine.engine.core import DefaultTheory
@@ -17,7 +19,7 @@ from default_logic_engine.parser.parser import (
 )
 
 TESTING_TITLE = "Extensions + Logic"
-TESTING_THEORY_FILE = "testing_theory_default_theory.json"
+TESTING_DIR = "logic_examples"
 
 
 def sympy_logic_test():
@@ -30,7 +32,9 @@ def sympy_logic_test():
     print(f"[false] => r (anything): {entails([false], r)}")
 
 
-def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: list[str]):
+def build_theory_test(
+    formulas: list[Formula], defaults: list[Default], domain: list[str]
+):
     full_domain, _ = build_domain(set(domain), formulas)
     print("Building Theory: ")
     print(f"Domain: {full_domain}")
@@ -42,13 +46,13 @@ def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: 
     for f in formulas:
         grounded = ground_formula(f, sorted(full_domain))
         grounded_formulas.extend(grounded)
-        print(10*"-")
+        print(10 * "-")
         for g in grounded:
             print(f"- {g.present()}")
     for d in defaults:
         grounded = ground_default(d, sorted(full_domain))
         grounded_defaults.extend(grounded)
-        print(10*"-")
+        print(10 * "-")
         for g in grounded:
             print(f"- {g.present()}")
 
@@ -58,10 +62,12 @@ def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: 
     for cf in clean_formulas:
         print(f"cf> {cf}")
 
-    print(f"Checking If all formulas are grounded: {check_grounded_world(clean_formulas, grounded_defaults)}")
+    print(
+        f"Checking If all formulas are grounded: {check_grounded_world(clean_formulas, grounded_defaults)}"
+    )
 
     print("Step 3: Turning into SymPY")
-    sympy_formulas = [to_sympy(cf) for cf in clean_formulas]    
+    sympy_formulas = [to_sympy(cf) for cf in clean_formulas]
     for sf in sympy_formulas:
         print(f"sf> {sf}")
 
@@ -69,13 +75,14 @@ def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: 
     theory = DefaultTheory(formulas, defaults, domain, name="testing_theory")
     theory.save_to_json()
 
-def build_theory_class():
-    theory = DefaultTheory.load_from_json(TESTING_THEORY_FILE)
-    print("Loaded Theory")    
+
+def build_theory_class(path: str):
+    theory = DefaultTheory.load_from_json(path)
+    print("Loaded Theory")
     print(theory)
     return theory
-    
-    
+
+
 def REPL_test_env():
     formulas: list[Formula] = []
     domain: list[str] = []
@@ -107,15 +114,20 @@ def REPL_test_env():
                 case "b":
                     build_theory_test(formulas, defaults, domain)
 
-
         except ParsingError as err:
             print(str(err))
             continue
-    
+
+
 def main():
     print(f"Currently Testing: {TESTING_TITLE}")
-    
-    theory = build_theory_class()
+    paths = sorted(Path(TESTING_DIR).iterdir())
+
+    for i, path in enumerate(paths):
+        print(f"{i}. {path}")
+
+    num = int(input("Load Example number: "))
+    theory = build_theory_class(str(paths[num]))
 
 
 main()

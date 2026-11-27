@@ -1,0 +1,12 @@
+{
+    "name": "penguin_exception",
+    "version": "v1.0",
+    "formulas": [
+        "BIRD(tweety)",
+        "BIRD(opus)",
+        "PENGUIN(opus)",
+        "^$x (PENGUIN($x) -> ~FLIES($x))"
+    ],
+    "defaults": ["BIRD($x) : FLIES($x) / FLIES($x)"],
+    "domain": ["opus", "tweety"]
+}

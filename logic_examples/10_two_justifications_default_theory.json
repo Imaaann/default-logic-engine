@@ -1,0 +1,7 @@
+{
+    "name": "two_justifications",
+    "version": "v1.0",
+    "formulas": ["p", "~r"],
+    "defaults": ["p : q, r / s"],
+    "domain": []
+}

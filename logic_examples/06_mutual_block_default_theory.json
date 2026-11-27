@@ -1,0 +1,7 @@
+{
+    "name": "mutual_block",
+    "version": "v1.0",
+    "formulas": [],
+    "defaults": [": a / ~b", ": b / ~a"],
+    "domain": []
+}

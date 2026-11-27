@@ -14,7 +14,13 @@ from default_logic_engine.engine.grounding import (
     ground_default,
     ground_formula,
 )
-from default_logic_engine.engine.logic import DefaultSymPY, default_to_sympy, to_sympy
+from default_logic_engine.engine.logic import (
+    DefaultSymPY,
+    Extension,
+    compute_extension,
+    default_to_sympy,
+    to_sympy,
+)
 from default_logic_engine.parser.ast_nodes import Default, Formula
 from default_logic_engine.parser.parser import parse_default, parse_formula
 
@@ -31,6 +37,9 @@ class DefaultTheory:
     domain: list[str]
     auto_detected: list[str]
 
+    is_inconsistent_world: bool = False
+    extensions: dict[tuple[str, ...], Extension]
+
     def __init__(
         self,
         formulas: list[Formula],
@@ -42,6 +51,7 @@ class DefaultTheory:
         self.defaultsSource = defaults
         self.domain = domain
         self.name = name
+        self.extensions = {}
         self._build()
 
     def _build(self):
@@ -68,7 +78,14 @@ class DefaultTheory:
             )
 
         self.formulas = [to_sympy(cf) for cf in clean_formulas]
-        self.defaults = [default_to_sympy(d) for d in grounded_defaults]
+        self.defaults = [default_to_sympy(d,i) for i,d in enumerate(grounded_defaults)]
+
+        self._create_extensions()
+
+    def _create_extensions(self):
+        self.is_inconsistent_world, self.extensions = compute_extension(
+            self.formulas, self.defaults
+        )
 
     def save_to_json(self, file_path: str | None = None):
         data: dict[str, list[str] | str] = {
@@ -93,6 +110,9 @@ class DefaultTheory:
             f"\nDefaults:\n\n{'\n'.join(f'> {d.present()}' for d in self.defaultsSource)}\n"
             f"\nDomain:\n\n{'\n'.join(f'> {const}' for const in self.domain)}"
             f"\n  Auto Detected:\n{'\n'.join(f'     > {const}' for const in self.auto_detected)}"
+            f"\n\n\n---Extensions---\n\n\n"
+            f"Is World Inconsistent? {self.is_inconsistent_world}"
+            f"{'\n'.join(str(ext) for _, ext in self.extensions.items())}"
             f"\n\n\n---Internal Formulas---\n\n\n"
             f"{'\n'.join(f'- {f}' for f in self.formulas)}\n"
             f"{'\n'.join(f'- {f}' for f in self.defaults)}"
