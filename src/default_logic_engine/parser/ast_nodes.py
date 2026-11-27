@@ -67,7 +67,10 @@ class Predicate:
         return f"{self.name}({','.join(arg.present() for arg in self.arguments)})"
 
     def __str__(self) -> str:
-        return self.present()
+        if not self.arguments:
+           return self.name 
+
+        return f"{self.name}({','.join(str(arg) for arg in self.arguments)})"
 
 
 type Formula = (
@@ -153,7 +156,7 @@ class ForAll:
         return f"∀{self.variable} {self.body.present()}"
 
     def __str__(self) -> str:
-        return f"^{self.variable} ({self.body})"
+        return f"^${self.variable} ({self.body})"
 
 
 @dataclass(frozen=True)
@@ -165,7 +168,7 @@ class Exists:
         return f"∃{self.variable} {self.body.present()}"
 
     def __str__(self) -> str:
-        return f"#{self.variable} ({self.body})"
+        return f"#${self.variable} ({self.body})"
 
 
 @dataclass(frozen=True)

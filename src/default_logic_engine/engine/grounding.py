@@ -199,9 +199,10 @@ def check_grounded(f: Formula):
             return all(check_grounded(sub_f) for sub_f in sub_formulas(f))
 
 def check_grounded_world(formulas: list[Formula], defaults: list[Default]):
+    to_check = list(formulas)
     for d in defaults:
         default_unpacked: tuple[Formula, ...] = (d.prerequisite, *d.justifications, d.consequence)
-        formulas.extend(default_unpacked)
+        to_check.extend(default_unpacked)
 
     return all(check_grounded(f) for f in formulas)
         

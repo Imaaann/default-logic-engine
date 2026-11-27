@@ -1,10 +1,14 @@
+from sympy import And, Equivalent, Implies, Not, Or, Symbol, false, true
+
 from default_logic_engine.engine.cleaning import clean_world
+from default_logic_engine.engine.core import DefaultTheory
 from default_logic_engine.engine.grounding import (
     build_domain,
     check_grounded_world,
     ground_default,
     ground_formula,
 )
+from default_logic_engine.engine.logic import entails, is_consistent, to_sympy
 from default_logic_engine.parser.ast_nodes import Default, Formula
 from default_logic_engine.parser.parser import (
     ParsingError,
@@ -12,7 +16,18 @@ from default_logic_engine.parser.parser import (
     parse_formula,
 )
 
-TESTING_TITLE = "Grounding Formulas and Defaults"
+TESTING_TITLE = "Extensions + Logic"
+TESTING_THEORY_FILE = "testing_theory_default_theory.json"
+
+
+def sympy_logic_test():
+    print("SYMPY Tests")
+    p, q, r = Symbol("p"), Symbol("q"), Symbol("r")
+    print(f"[p -> q, p] => q: {entails([Implies(p, q), p], q)}")
+    print(f"[p] => q:  {entails([p], q)}")
+    print(f"consistent [p, ~p]: {is_consistent([Not(p), p])}")
+    print(f"consistent empty: {is_consistent([])}")
+    print(f"[false] => r (anything): {entails([false], r)}")
 
 
 def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: list[str]):
@@ -44,10 +59,24 @@ def build_theory_test(formulas: list[Formula], defaults: list[Default], domain: 
         print(f"cf> {cf}")
 
     print(f"Checking If all formulas are grounded: {check_grounded_world(clean_formulas, grounded_defaults)}")
+
+    print("Step 3: Turning into SymPY")
+    sympy_formulas = [to_sympy(cf) for cf in clean_formulas]    
+    for sf in sympy_formulas:
+        print(f"sf> {sf}")
+
+    print("Actual Class")
+    theory = DefaultTheory(formulas, defaults, domain, name="testing_theory")
+    theory.save_to_json()
+
+def build_theory_class():
+    theory = DefaultTheory.load_from_json(TESTING_THEORY_FILE)
+    print("Loaded Theory")    
+    print(theory)
+    return theory
     
     
-def main():
-    print(f"Currently Testing: {TESTING_TITLE}")
+def REPL_test_env():
     formulas: list[Formula] = []
     domain: list[str] = []
     defaults: list[Default] = []
@@ -82,6 +111,11 @@ def main():
         except ParsingError as err:
             print(str(err))
             continue
+    
+def main():
+    print(f"Currently Testing: {TESTING_TITLE}")
+    
+    theory = build_theory_class()
 
 
 main()
