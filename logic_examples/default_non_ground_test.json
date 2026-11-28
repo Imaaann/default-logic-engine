@@ -1,0 +1,14 @@
+{
+    "name": "default_types_nonground",
+    "version": "v1.0",
+    "formulas": [],
+    "defaults": [
+        "P($x) : Q($x) / Q($x)",
+        "P($x) : Q($x) & R($x) / Q($x)",
+        "P($x) : Q($x) / R($x)",
+        "P($x) : Q($x), R($x) / Q($x) & R($x)",
+        "P($x) :  ^$y(Q($y)) / Q($x)",
+        "P($x) :  #$y(Q($y)) / #$y(Q($y))"
+    ],
+    "domain": ["tweety", "opus"]
+}

@@ -15,9 +15,9 @@ class Constant:
 @dataclass(frozen=True)
 class Variable:
     name: str
-
+    #We tried to make this seperate buuuut the code decided otherwise
     def present(self) -> str:
-        return self.name
+        return "$" + self.name
 
     def __str__(self) -> str:
         return "$" + self.name

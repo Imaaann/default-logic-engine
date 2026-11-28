@@ -1,0 +1,7 @@
+{
+    "name": "evil",
+    "version": "v1.0",
+    "formulas": ["k"],
+    "defaults": [": aKLJDS / b", ": ~b / c"],
+    "domain": ["P(x)", "Q(x)", "R(x)"]
+}

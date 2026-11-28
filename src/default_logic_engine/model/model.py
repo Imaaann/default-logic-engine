@@ -64,14 +64,14 @@ class DefaultEngine:
         default = parse_default(source)
         warnings: list[str] = []
 
-        for justification in default.justifications:
-            if check_grounded(justification) and not is_consistent(
-                [to_sympy(justification)]
-            ):
-                warnings.append(
-                    f"Justification '{justification.present()}' is inconsistent"
-                    f"this default can never be applied."
-                )
+        if all(check_grounded(j) for j in default.justifications) and not is_consistent(
+            [to_sympy(j) for j in default.justifications]
+        ):
+            warnings.append(
+                f"Justifications '{', '.join(j.present() for j in default.justifications)}' "
+                "are jointly inconsistent.\n"
+                "If this default is ever applied, it means the Extension is already inconsistent."
+            )
 
         self.defaults.append(default)
         self._invalidate()
@@ -240,17 +240,25 @@ class DefaultEngine:
         return [(c, c in auto) for c in self.theory.domain]
 
     def get_default_type(self, default: Default):
-        if len(default.justifications) == 1 and str(default.justifications[0]) == str(
-            default.consequence
+        try:
+            conclusion = to_sympy(default.consequence)
+            justifications = [to_sympy(j) for j in default.justifications]
+        except GroundingError:
+            #error so fall back to the syntactic check
+            if len(default.justifications) == 1 and str(default.justifications[0]) == str(
+                default.consequence
+            ):
+                return "N"
+            return "G"
+
+        if justifications and all(
+            entails([j], conclusion) and entails([conclusion], j)
+            for j in justifications
         ):
             return "N"
 
-        if all(check_grounded(j) for j in default.justifications) and check_grounded(
-            default.consequence
-        ):
-            conclusion = to_sympy(default.consequence)
-            if all(entails([conclusion], to_sympy(j)) for j in default.justifications):
-                return "SN"
+        if entails(justifications, conclusion):
+            return "SN"
 
         return "G"
 
