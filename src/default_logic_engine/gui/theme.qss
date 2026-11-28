@@ -1,0 +1,56 @@
+QWidget { background: transparent; color: @TEXT; font-family: @FONT; font-size: 13px; }
+QMainWindow { background: @BG; }
+
+/* ---------- cards ---------- */
+QFrame#card { background: @CARD; border-radius: 12px; }
+QLabel[role="card_title"] { color: @PURPLE; font-size: 16px; }
+QFrame#vline { background: @CYAN; max-width: 1px; min-width: 1px; }
+
+/* ---------- headings ---------- */
+QLabel#app_title { color: @YELLOW; font-size: 22px; font-weight: bold; }
+QLabel[role="section"] { font-size: 20px; padding-bottom: 8px; }
+QLabel[role="section"][tone="green"] { color: @GREEN; border-bottom: 1px solid @GREEN; }
+QLabel[role="section"][tone="cyan"]  { color: @CYAN;  border-bottom: 1px solid @CYAN; padding: 0 16px 8px 16px; }
+QLabel[role="sub"] { color: @TEXT; }
+
+/* ---------- buttons ---------- */
+QPushButton[role="action"] { background: @CARD; color: @PINK; border: none; border-radius: 14px; padding: 9px 20px; }
+QPushButton[role="action"]:hover { background: @FIELD; }
+QPushButton::menu-indicator { image: none; }
+
+QPushButton[role="round"] { background: @FIELD; color: @ORANGE; border: none; border-radius: 13px; }
+QPushButton[role="round"]:hover { background: @INSET; }
+QPushButton[role="round"]:checked { background: @ORANGE; color: @BG; }
+
+/* ---------- inputs ---------- */
+QLineEdit { background: @FIELD; border: 1px solid transparent; border-radius: 6px; padding: 10px 12px;
+            placeholder-text-color: @MUTED; }
+QLineEdit:focus { border: 1px solid @PURPLE; }
+QLineEdit[invalid="true"] { border: 1px solid @PINK; }
+
+/* ---------- checkboxes ---------- */
+QCheckBox { color: @MUTED; font-size: 11px; spacing: 8px; }
+QCheckBox::indicator { width: 12px; height: 12px; border: 1px solid @MUTED; background: transparent; }
+QCheckBox[tone="orange"]::indicator { border-color: @ORANGE; }
+QCheckBox[tone="green"]::indicator  { border-color: @GREEN; }
+QCheckBox[tone="pink"]::indicator   { border-color: @PINK; }
+QCheckBox[tone="orange"]::indicator:checked { background: @ORANGE; }
+QCheckBox[tone="green"]::indicator:checked  { background: @GREEN; }
+QCheckBox[tone="pink"]::indicator:checked   { background: @PINK; }
+
+/* ---------- lists / scroll areas ---------- */
+QListWidget { background: @INSET; border: none; border-radius: 6px; padding: 6px; outline: none; }
+QListWidget::item { padding: 5px 4px; }
+QListWidget::item:selected { background: @FIELD; color: @TEXT; }
+QScrollArea#inset { background: @INSET; border: none; border-radius: 6px; }
+QScrollArea#inset > QWidget > QWidget { background: transparent; }
+
+QScrollBar:vertical { background: transparent; width: 4px; margin: 0; }
+QScrollBar::handle:vertical { background: @TEXT; border-radius: 2px; min-height: 24px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+
+/* ---------- popup menu (Examples) ---------- */
+QMenu { background: @CARD; color: @TEXT; border: 1px solid @ORANGE; }
+QMenu::item { padding: 6px 18px; }
+QMenu::item:selected { background: @ORANGE; color: @BG; }
