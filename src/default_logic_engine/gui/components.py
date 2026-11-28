@@ -50,6 +50,8 @@ class Example(Enum):
     EVIL = "evil.json"
     LOGICAL_EQUALITY_DEFAULTS = "logical_equality_defaults.json"
     CHAIN_DEFAULTS = "chain_defaults.json"
+    MUTUAL_BLOCK = "mutual_block.json"
+    INCONSISTENCY = "inconsistency.json"
 
 
 class SectionHeading(QLabel):

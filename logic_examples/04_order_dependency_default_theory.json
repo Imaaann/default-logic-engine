@@ -1,7 +1,0 @@
-{
-    "name": "order_dependency",
-    "version": "v1.0",
-    "formulas": [],
-    "defaults": ["a : b / c", ": x / a"],
-    "domain": []
-}
