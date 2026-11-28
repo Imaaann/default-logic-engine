@@ -1,9 +1,3 @@
-"""Reusable UI components. UI ONLY: no core imports, no logic.
-
-Pattern: each component exposes
-  - signals   -> things the user did (main_window connects them to the API)
-  - methods   -> set_* / show_* to display data handed in by main_window
-"""
 
 from __future__ import annotations
 
@@ -28,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 
-# ============================================================ helpers
+#helpers
 def set_prop(widget: QWidget, name: str, value: object) -> None:
     """Set a dynamic property and re-apply the stylesheet (needed after show())."""
     widget.setProperty(name, value)
@@ -47,27 +41,26 @@ def clear_layout(layout) -> None:
 
 
 class Example(Enum):
-    """Entries of the Examples menu. TODO: set the real JSON file names."""
+    """Entries of the Examples menu."""
 
     TWEETY = "tweety.json"
     NIXON = "nixon.json"
     ZOO = "zoo.json"
 
 
-# ============================================================ small pieces
 class SectionHeading(QLabel):
     """'Theory Input:' (full-width underline) or 'Build Theory' (short, centered)."""
 
     def __init__(self, text: str, tone: str = "green", parent=None):
         super().__init__(text, parent)
         self.setProperty("role", "section")
-        self.setProperty("tone", tone)  # "green" | "cyan"
+        self.setProperty("tone", tone)  #"green" | "cyan"
 
 
 class ToggleGroup(QWidget):
     """Round exclusive buttons (W D C / G E)."""
 
-    index_changed = Signal(int)  # index of the clicked button
+    index_changed = Signal(int)  #index of the clicked button
 
     def __init__(self, labels: list[str], parent=None):
         super().__init__(parent)
@@ -97,7 +90,7 @@ class ColoredCheck(QCheckBox):
 
     def __init__(self, text: str, tone: str = "orange", parent=None):
         super().__init__(text, parent)
-        self.setProperty("tone", tone)  # "orange" | "green" | "pink"
+        self.setProperty("tone", tone)  #"orange" | "green" | "pink"
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
@@ -123,17 +116,17 @@ class Card(QFrame):
             head.addWidget(header_widget)
         outer.addLayout(head)
 
-        self.body = QVBoxLayout()  # add your content here
+        self.body = QVBoxLayout()
         self.body.setSpacing(8)
         outer.addLayout(self.body)
 
 
-# ============================================================ title bar
+
 class TitleBar(QWidget):
     clear_clicked = Signal()
     open_clicked = Signal()
     save_clicked = Signal()
-    example_selected = Signal(object)  # emits an Example member
+    example_selected = Signal(object)  #emits an Example member
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -173,7 +166,7 @@ class TitleBar(QWidget):
         return btn
 
 
-# ============================================================ input card
+
 class InputCard(Card):
     """World / Defaults / Constants: a title and one line edit."""
 
@@ -202,7 +195,6 @@ class InputCard(Card):
         set_prop(self.edit, "invalid", "true" if invalid else "false")
 
 
-# ============================================================ theory card (W / D / C)
 class TheoryCard(Card):
     tab_changed = Signal(int)  # 0 = W, 1 = D, 2 = C
     search_changed = Signal(str)
@@ -257,7 +249,6 @@ class TheoryCard(Card):
             self.list.addItem(f"· {line}")
 
 
-# ============================================================ query card
 class QueryCard(Card):
     query_requested = Signal(str, bool, bool)  # phi text, credulous?, skeptical?
     mode_changed = Signal(bool, bool)  # credulous?, skeptical?
@@ -309,7 +300,6 @@ class QueryCard(Card):
         set_prop(self.edit, "invalid", "true" if invalid else "false")
 
 
-# ============================================================ extensions card
 class GroupView(QScrollArea):
     """One group: its World formulas and the Applications (orders of defaults)."""
 

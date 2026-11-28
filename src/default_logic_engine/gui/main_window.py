@@ -36,7 +36,7 @@ HERE = Path(__file__).parent
 FONT_DIR = HERE / "fonts"
 QSS_PATH = HERE / "theme.qss"
 
-# Everything the model may raise because of USER input / files (never a traceback)
+#everything the model can raise because of USER input / files
 USER_ERRORS = (ParsingError, GroundingError, ValueError, KeyError, OSError)
 
 PALETTE = {
@@ -96,11 +96,11 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(20, 16, 20, 20)
         root.setSpacing(14)
 
-        # ---- title bar ----
+        #title bar
         self.title_bar = TitleBar()
         root.addWidget(self.title_bar)
 
-        # ---- theory input section ----
+        #theory input section
         root.addWidget(SectionHeading("Theory Input:", "green"))
 
         input_row = QHBoxLayout()
@@ -121,7 +121,7 @@ class MainWindow(QMainWindow):
         input_row.addWidget(self.theory_card, stretch=1)
         root.addLayout(input_row, stretch=1)
 
-        # ---- build theory section ----
+        #build theory section
         root.addWidget(
             SectionHeading("Build Theory", "cyan"),
             alignment=Qt.AlignmentFlag.AlignHCenter,
@@ -141,7 +141,7 @@ class MainWindow(QMainWindow):
         self._reset_results()
         self.refresh_theory_list()
 
-    # ================================================================ wiring
+    #==============================wiring
     def _connect_signals(self) -> None:
         # title bar
         self.title_bar.clear_clicked.connect(self.on_clear)
@@ -164,7 +164,7 @@ class MainWindow(QMainWindow):
         self.extensions_card.view_changed.connect(self.on_extensions_view)
         self.extensions_card.group_requested.connect(self.on_group_requested)
 
-    # ================================================================ title bar slots
+    #=========================title bar slots
     def on_clear(self) -> None:
         if self.model.formulas or self.model.defaults or self.model.domain:
             answer = QMessageBox.question(self, "Clear", "Discard the current theory?")
@@ -192,7 +192,7 @@ class MainWindow(QMainWindow):
             return
         if not path.endswith(".json"):
             path += ".json"
-        if not self._ensure_built():            # saving needs the extensions
+        if not self._ensure_built():            #saving needs the extensions
             return
         try:
             self.model.set_theory_name(Path(path).stem)
@@ -213,7 +213,7 @@ class MainWindow(QMainWindow):
         if self._ensure_built(force=True):
             self._refresh_extensions()
 
-    # ================================================================ input slots
+    #=================================input slots
     def on_add_formula(self, text: str) -> None:
         try:
             self.model.add_formula(text)
@@ -226,7 +226,7 @@ class MainWindow(QMainWindow):
 
     def on_add_default(self, text: str) -> None:
         try:
-            warnings = self.model.add_default(text)     # list[str], may be empty
+            warnings = self.model.add_default(text)     #list[str], may be empty
         except USER_ERRORS as e:
             self.defaults_card.set_invalid(True)
             self.show_error(str(e))
@@ -238,7 +238,7 @@ class MainWindow(QMainWindow):
 
     def on_add_constant(self, text: str) -> None:
         try:
-            self.model.add_constant(text)              # accepts "a, b c"
+            self.model.add_constant(text)
         except USER_ERRORS as e:
             self.constants_card.set_invalid(True)
             self.show_error(str(e))
@@ -246,7 +246,7 @@ class MainWindow(QMainWindow):
         self.constants_card.clear()
         self._after_edit(TAB_C)
 
-    # ================================================================ theory list slots
+    # ================theory list slots
     def on_theory_tab(self, index: int) -> None:
         self.current_tab = index
         self.refresh_theory_list()
@@ -266,7 +266,7 @@ class MainWindow(QMainWindow):
             return
         if not 0 <= row < len(self._visible_indices):
             return
-        index = self._visible_indices[row]              # map back through the search filter
+        index = self._visible_indices[row]              #map back through the search filter
         try:
             if self.current_tab == TAB_W:
                 self.model.remove_formula(index)
@@ -278,7 +278,7 @@ class MainWindow(QMainWindow):
             return
         self._after_edit()
 
-    # ================================================================ query slots
+    # ====================================query slots
     def on_query(self, phi: str, credulous: bool, skeptical: bool) -> None:
         if not self._ensure_built():
             return
@@ -308,7 +308,7 @@ class MainWindow(QMainWindow):
         if self._last_query is not None:                # re-run with the new modes
             self.on_query(self._last_query, credulous, skeptical)
 
-    # ================================================================ extensions slots
+    # ====================================================extensions slots
     def on_extensions_view(self, index: int) -> None:
         self.extensions_view = index
         # E builds on demand; G only refreshes if something is already built
@@ -319,7 +319,7 @@ class MainWindow(QMainWindow):
         if not self._ensure_built():
             return
         try:
-            num = int(text) if text else 0              # empty box -> group 0
+            num = int(text) if text else 0              #empty box -> group 0
         except ValueError:
             self.extensions_card.show_message("Group number must be an integer")
             return
@@ -333,16 +333,16 @@ class MainWindow(QMainWindow):
             return
         self.extensions_card.show_group(num, world, applications)
 
-    # ================================================================ helpers
+    # ===================================helpers
     def refresh_theory_list(self) -> None:
         """Rebuild the displayed list for (current tab, internals, search)."""
         try:
             items = self._current_items()
             default_mask = self._current_default_mask()
-        except USER_ERRORS as e:                        # internals need a built theory
+        except USER_ERRORS as e:                        #internals need a built theory
             self.show_error(str(e))
             self.show_internals = False
-            self.theory_card.internals.setChecked(False)   # re-enters refresh with internals off
+            self.theory_card.internals.setChecked(False)   #re-enters refresh with internals off
             return
 
         text = self.search_text.strip().lower()
