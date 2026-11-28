@@ -175,20 +175,11 @@ def is_ambiguous(results: dict[tuple[str, ...], Extension]) -> bool:
         not is_consistent(a.extended_world + b.extended_world)
         for a, b in combinations(reps.values(), 2)
     )
-
 def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
     results: dict[tuple[str, ...], Extension] = {}
 
-    if len(defaults) == 0:
-        results[("W_NONE",)] = Extension(
-            (DefaultSymPY("W_NONE", sympy.true, (), sympy.false),),
-            world
-        )
-        _group_extensions(results)
-        return False, results 
-    
     if not is_consistent(world):
-        all_consequences = [d.consequence for d in defaults]
+        all_consequences = [d.consequence for d in defaults]  # [] if no defaults
         results[("W_INC",)] = Extension(
             (DefaultSymPY("W_INC", sympy.true, (), sympy.false),),
             world + all_consequences,
@@ -196,9 +187,16 @@ def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
         _group_extensions(results)
         return True, results
 
+    if len(defaults) == 0:
+        results[("W_NONE",)] = Extension(
+            (DefaultSymPY("W_NONE", sympy.true, (), sympy.false),),
+            world,
+        )
+        _group_extensions(results)
+        return False, results
+
     _explore_extensions((), defaults, world, results)
     _group_extensions(results)
-
     return False, results
 
 

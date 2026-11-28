@@ -1,0 +1,7 @@
+{
+    "name": "successful_pruning",
+    "version": "v1.0",
+    "formulas": ["a", "~a"],
+    "defaults": [],
+    "domain": []
+}

@@ -46,6 +46,10 @@ class Example(Enum):
     TWEETY = "tweety.json"
     NIXON = "nixon.json"
     ZOO = "zoo.json"
+    BARE_INCONSISTENCY = "bare_inconsistency.json"
+    EVIL = "evil.json"
+    LOGICAL_EQUALITY_DEFAULTS = "logical_equality_defaults.json"
+    CHAIN_DEFAULTS = "chain_defaults.json"
 
 
 class SectionHeading(QLabel):

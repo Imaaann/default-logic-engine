@@ -398,10 +398,12 @@ class MainWindow(QMainWindow):
             return False
         finally:
             QApplication.restoreOverrideCursor()
-
         theory = self.model.theory
-        if theory is not None and is_ambiguous(theory.extensions):
-            self.show_warning("Theory is ambiguous: extensions are jointly inconsistent.")
+        if theory is not None:
+            if theory.is_inconsistent_world:
+                self.show_warning("The initial world is inconsistent.")
+            elif is_ambiguous(theory.extensions):
+                self.show_warning("Theory is ambiguous: extensions are jointly inconsistent.")
         return True
 
     def _refresh_extensions(self) -> None:

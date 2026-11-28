@@ -100,6 +100,7 @@ class DefaultTheory:
         ]
 
         self._create_extensions()
+        
 
     def _create_extensions(self):
         self.is_inconsistent_world, self.extensions = compute_extension(
