@@ -245,15 +245,12 @@ class DefaultEngine:
         ):
             return "N"
 
-        if (
-            all(check_grounded(j) for j in default.justifications)
-            and check_grounded(default.consequence)
-            and entails(
-                [to_sympy(j) for j in default.justifications],
-                to_sympy(default.consequence),
-            )
+        if all(check_grounded(j) for j in default.justifications) and check_grounded(
+            default.consequence
         ):
-            return "SN"
+            conclusion = to_sympy(default.consequence)
+            if all(entails([conclusion], to_sympy(j)) for j in default.justifications):
+                return "SN"
 
         return "G"
 
