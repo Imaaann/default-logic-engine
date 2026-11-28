@@ -8,7 +8,6 @@ Pattern: each component exposes
 from __future__ import annotations
 
 from enum import Enum
-from typing import Literal
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -243,15 +242,17 @@ class TheoryCard(Card):
         if row >= 0:
             self.item_delete_requested.emit(row)
 
-    def set_items(self, lines: list[str], defaults_mask: list[str] | None = None) -> None:
+    def set_items(
+        self, lines: list[str], defaults_mask: list[str] | None = None
+    ) -> None:
         """Replace the list content (main_window passes already formatted strings)."""
         self.list.clear()
-        
+
         if defaults_mask is not None:
             for line, mask in zip(lines, defaults_mask):
                 self.list.addItem(f"· {line:<80}({mask})")
             return
-        
+
         for line in lines:
             self.list.addItem(f"· {line}")
 
