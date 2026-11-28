@@ -1,6 +1,5 @@
 from pathlib import Path
 
-from default_logic_engine.gui.main_window import run_gui
 from sympy import Implies, Not, Symbol, false
 
 from default_logic_engine.engine.cleaning import clean_world
@@ -12,6 +11,7 @@ from default_logic_engine.engine.grounding import (
     ground_formula,
 )
 from default_logic_engine.engine.logic import entails, is_consistent, to_sympy
+from default_logic_engine.gui.main_window import run_gui
 from default_logic_engine.model.model import TESTING_DIR, DefaultEngine
 from default_logic_engine.parser.ast_nodes import Default, Formula
 from default_logic_engine.parser.parser import (
