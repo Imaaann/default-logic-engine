@@ -178,6 +178,14 @@ def is_ambiguous(results: dict[tuple[str, ...], Extension]) -> bool:
 
 def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
     results: dict[tuple[str, ...], Extension] = {}
+
+    if len(defaults) == 0:
+        results[("W_NONE",)] = Extension(
+            (DefaultSymPY("W_NONE", sympy.true, (), sympy.false),),
+            world
+        )
+        return False, results 
+    
     if not is_consistent(world):
         all_consequences = [d.consequence for d in defaults]
         results[("W_INC",)] = Extension(
