@@ -184,6 +184,7 @@ def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
             (DefaultSymPY("W_NONE", sympy.true, (), sympy.false),),
             world
         )
+        _group_extensions(results)
         return False, results 
     
     if not is_consistent(world):
@@ -192,6 +193,7 @@ def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
             (DefaultSymPY("W_INC", sympy.true, (), sympy.false),),
             world + all_consequences,
         )
+        _group_extensions(results)
         return True, results
 
     _explore_extensions((), defaults, world, results)
