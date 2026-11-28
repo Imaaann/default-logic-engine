@@ -161,6 +161,20 @@ def successful_default_application(
 def application_names(defaults: tuple[DefaultSymPY, ...]):
     return tuple(d.name for d in defaults)
 
+from itertools import combinations
+
+def is_ambiguous(results: dict[tuple[str, ...], Extension]) -> bool:
+    """True if some two extensions have an inconsistent union."""
+
+    reps: dict[int, Extension] = {}
+    for ext in results.values():
+        if ext.group_id is not None:
+            reps.setdefault(ext.group_id, ext)
+
+    return any(
+        not is_consistent(a.extended_world + b.extended_world)
+        for a, b in combinations(reps.values(), 2)
+    )
 
 def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
     results: dict[tuple[str, ...], Extension] = {}
@@ -174,6 +188,7 @@ def compute_extension(world: list[Boolean], defaults: list[DefaultSymPY]):
 
     _explore_extensions((), defaults, world, results)
     _group_extensions(results)
+
     return False, results
 
 

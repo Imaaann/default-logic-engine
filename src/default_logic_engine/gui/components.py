@@ -183,8 +183,6 @@ class InputCard(Card):
         text = self.edit.text().strip()
         if text:
             self.submitted.emit(text)
-            # main_window decides whether to clear (only after a successful add):
-            # call card.clear() from there.
 
     def clear(self) -> None:
         self.edit.clear()

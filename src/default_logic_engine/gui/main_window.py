@@ -3,6 +3,7 @@ UI ONLY: every decision about logic is delegated to DefaultEngine."""
 
 from __future__ import annotations
 
+from default_logic_engine.engine.logic import is_ambiguous
 import sys
 from pathlib import Path
 
@@ -381,6 +382,7 @@ class MainWindow(QMainWindow):
         # grounded defaults are named d0, d1, ... in the same order as the Applications column
         return [(str(d), f"d{i}  {d.present()}") for i, d in enumerate(defaults)]
 
+
     def _ensure_built(self, force: bool = False, raise_errors: bool = False) -> bool:
         """Build the theory if missing (or forced). Returns False on failure."""
         if self.model.theory is not None and not force:
@@ -396,6 +398,10 @@ class MainWindow(QMainWindow):
             return False
         finally:
             QApplication.restoreOverrideCursor()
+
+        theory = self.model.theory
+        if theory is not None and is_ambiguous(theory.extensions):
+            self.show_warning("Theory is ambiguous: extensions are jointly inconsistent.")
         return True
 
     def _refresh_extensions(self) -> None:
